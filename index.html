@@ -69,6 +69,12 @@ table{border-collapse:collapse;width:100%}
 .card .hdr td{color:var(--mute);font-size:13px}
 /* score entry */
 .ctl{display:grid;gap:12px;margin-bottom:14px}
+.dd{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.ddb{width:100%;display:flex;align-items:center;gap:12px;border:0;background:none;padding:10px 14px;min-height:56px;text-align:left;font-weight:700;font-size:17px}
+.ddb span{flex:1;line-height:1.25}.ddb small{display:block;font-size:12px;font-weight:600;color:var(--mute)}
+.ddb em{font-style:normal;font-weight:500;color:var(--mute);font-size:14px;margin-left:8px}
+.ddb i{font-style:normal;color:var(--mute);transition:transform .2s}.ddb[aria-expanded=true] i{transform:rotate(180deg)}
+.dd .teams,.dd .holes{padding:0 10px 10px}
 .teams{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
 .teams button{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 10px;text-align:left;font-size:14px;line-height:1.25;min-height:44px}
 .teams button[aria-pressed=true]{border-color:var(--rust);box-shadow:inset 0 0 0 2px var(--rust)}
@@ -230,8 +236,10 @@ function scoreView(){
   return `${note?`<p class="note">${esc(note)}</p>`:''}<div class="ctl">
   <div class="seg" role="group" aria-label="Day">${[1,2].map(x=>`<button data-day="${x}" aria-pressed="${d===x}">Day ${x}</button>`).join('')}</div>
   ${d===2&&!S.lock?'<p class="note" style="margin:0">Day 2 teams aren\'t locked yet, so these pairings can still change. Scores are saved per player, so nothing is lost if they do.</p>':''}
-  <div class="teams">${teams.map((x,j)=>`<button data-team="${j}" aria-pressed="${j===UI.team}">${esc(name(x[0]))}<br>${esc(name(x[1]))}</button>`).join('')}</div>
-  <div class="holes">${holeBtns}</div></div>
+  <div class="dd"><button class="ddb" data-dd="team" aria-expanded="${UI.dd==='team'}"><span><small>Team</small>${esc(name(t[0]))} &amp; ${esc(name(t[1]))}</span><i aria-hidden="true">▾</i></button>
+  ${UI.dd==='team'?`<div class="teams">${teams.map((x,j)=>`<button data-team="${j}" aria-pressed="${j===UI.team}">${esc(name(x[0]))}<br>${esc(name(x[1]))}</button>`).join('')}</div>`:''}</div>
+  <div class="dd"><button class="ddb" data-dd="hole" aria-expanded="${UI.dd==='hole'}"><span><small>Hole</small>Hole ${k+1} · Par ${PAR[k]}<em>${td.thru} of 18 done</em></span><i aria-hidden="true">▾</i></button>
+  ${UI.dd==='hole'?`<div class="holes">${holeBtns}</div>`:''}</div></div>
   <div class="hole"><div class="top"><h2>Hole ${k+1}</h2><span>Par ${PAR[k]}</span><span>Hcp ${HCP[k]}</span><b>${hp==null?'':hp+' team pts'}</b></div>
   ${player(t[0])}${player(t[1])}
   <div class="nx"><button class="ghost" data-go="-1" ${k===0?'disabled':''}>${k===0?'←':'← Hole '+k}</button><button data-go="1" ${k===17?'disabled':''}>${k===17?'Last hole':'Hole '+(k+2)+' →'}</button></div></div>
@@ -240,10 +248,12 @@ function scoreView(){
   <p class="hc">Dots = handicap strokes received on that hole.</p>`}
 
 function setupView(){
-  if(!admin)return `<section class="blk" style="max-width:420px"><h2>Teams &amp; handicaps</h2><p>Enter the admin password to set players, handicaps and Day 2 pairings.</p>
+  if(!admin){const hs=i=>{const h=hcpOf(i);return h<0?'+'+(-h):h};const pr=(p,k)=>`<div>Team ${k+1}: ${esc(name(p[0]))} <small>(${hs(p[0])})</small> &amp; ${esc(name(p[1]))} <small>(${hs(p[1])})</small></div>`;
+  return `<section class="blk"><h2>Day 1 teams</h2><p>Handicaps in brackets.</p><div class="pairs">${day1Teams().map(pr).join('')}</div></section>
+  <section class="blk"><h2>Day 2 teams ${S.lock?'· locked':'· live from Day 1'}</h2><p>${S.lock?'These pairings are final.':'Best Day 1 player with the worst, 2nd with 15th, and so on. These follow the Day 1 standings until the admin locks them.'}</p><div class="pairs">${day2Teams().map(pr).join('')}</div></section>
+  <section class="blk" style="max-width:420px"><h2>Admin</h2><p>Enter the admin password to set players, handicaps and Day 2 pairings.</p>
   <div class="fr" style="grid-template-columns:minmax(0,1fr) auto"><input id="pw" type="password" placeholder="Admin password" autocomplete="current-password"><button class="btn" data-act="login">Unlock</button></div>
-  ${UI.pwErr?'<p class="note">That password isn\'t right.</p>':''}</section>
-  <section class="blk"><h2>Day 2 teams</h2><div class="pairs">${day2Teams().map((p,k)=>`<div>Team ${k+1}: ${esc(name(p[0]))} &amp; ${esc(name(p[1]))}</div>`).join('')}</div></section>`;
+  ${UI.pwErr?'<p class="note">That password isn\'t right.</p>':''}</section>`}
   const r=rankDay1(),seed=i=>r.indexOf(i)+1;const pairs=day2Teams();
   return `${note?`<p class="note">${esc(note)}</p>`:''}<section class="blk"><h2>Day 1 teams</h2><p>Enter each pair and their playing handicap. For a plus handicap, type a negative number (+2 → −2). A 4 handicap gets one stroke on the four hardest holes (Hcp 1–4); 20 gets one on every hole plus a second on Hcp 1–2.</p>
   <div class="grid8">${day1Teams().map((t,k)=>`<div class="tc"><h3>Team ${k+1}</h3><div class="lbl"><span>Name</span><span>Handicap</span></div>${t.map(i=>`<div class="fr"><input id="n${i}" data-n="${i}" value="${esc(S.players[i].n)}" placeholder="Player ${i+1}" autocomplete="off" ${readOnly?'disabled':''}><input id="h${i}" data-h="${i}" type="number" inputmode="numeric" step="1" min="-10" max="54" value="${esc(S.players[i].h)}" ${readOnly?'disabled':''}></div>`).join('')}</div>`).join('')}</div></section>
@@ -288,8 +298,9 @@ main.addEventListener('click',e=>{const b=e.target.closest('button,tr.row');if(!
   else if(ds.metric){UI.metric=ds.metric}
   else if(ds.open){UI.open=UI.open===ds.open?null:ds.open}
   else if(ds.day){UI.day=+ds.day}
-  else if(ds.team){UI.team=+ds.team}
-  else if(ds.hole){UI.hole=+ds.hole}
+  else if(ds.dd){UI.dd=UI.dd===ds.dd?null:ds.dd}
+  else if(ds.team){UI.team=+ds.team;UI.dd=null}
+  else if(ds.hole){UI.hole=+ds.hole;UI.dd=null}
   else if(ds.go){UI.hole=Math.max(0,Math.min(17,UI.hole+ +ds.go))}
   else if(ds.step||ds.clear){const i=+(ds.p??ds.clear),key='d'+UI.day+'-p'+i,arr=[...gross(UI.day,i)],k=UI.hole,g=arr[k];
     arr[k]=ds.clear?null:g==null?(ds.step==='1'?PAR[k]:PAR[k]-1):Math.max(1,Math.min(15,g+ +ds.step));
