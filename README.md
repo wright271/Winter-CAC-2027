@@ -55,7 +55,7 @@ Constants at the top of the first inline `<script>` in `index.html`:
 ```js
 const firebaseConfig = { ... };        // from the Firebase console
 const DB_PATH = "wintercac2027";       // the key in the database
-const ADMIN_PASSWORD = "cac2027";      // unlocks the Teams tab
+const ADMIN_PASSWORD = "captain";      // unlocks the Teams tab
 ```
 
 Until `firebaseConfig` is filled in the app runs in **local mode**: everything
