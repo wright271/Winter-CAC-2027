@@ -90,10 +90,13 @@ hole at a time, so two phones scoring at once never overwrite each other.
 
 ## Hosting
 
-The repo is private, so GitHub Pages won't serve it on a free plan. Use
-**Vercel** (free): vercel.com → **Add New → Project** → import this repo →
-Framework preset **Other** → **Deploy**. Every push to `main` redeploys.
+GitHub Pages serves the site straight from `main`:
+**Settings → Pages → Build and deployment → Source: Deploy from a branch →
+Branch: `main` / `(root)` → Save.**
+
+**Live:** https://wright271.github.io/Winter-CAC-2027/
 
 ## Publishing changes
 
-Edit `index.html`, commit, push to `main`.
+Edit `index.html`, commit, push to `main`. GitHub Pages redeploys within a
+minute or two. No build, no install, no deploy step.
