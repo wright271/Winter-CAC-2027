@@ -63,6 +63,8 @@ works but saves only on that device.
 
 ### Firebase
 
+Uses the **winter-cac-2027** Realtime Database (`https://winter-cac-2027-default-rtdb.firebaseio.com`). The config is already in the file. To set up a fresh project instead:
+
 1. [console.firebase.google.com](https://console.firebase.google.com) → **Add project**.
 2. **Build → Realtime Database → Create database** (test or locked mode, either is fine).
 3. **Realtime Database → Rules**: paste `database.rules.json`, then **Publish**.
