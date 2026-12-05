@@ -308,9 +308,10 @@ main.addEventListener('focusout',e=>{if(e.target.tagName==='INPUT')setTimeout(()
 addEventListener('hashchange',()=>{UI.open=null;render();scrollTo(0,0)});
 
 /* ---------- connect ---------- */
-function goLocal(){mode='local';note='Firebase isn\'t set up yet, so scores save on this device only. Paste your config at the top of index.html.';const d=ls.get('wcac-data');if(d){applySetup(d);if(d.scores)for(const k in d.scores)S.scores[k]=cleanArr(d.scores[k])}render()}
+function goLocal(why){mode='local';note=why||'Firebase isn\'t set up yet, so scores save on this device only. Paste your config at the top of index.html.';const d=ls.get('wcac-data');if(d){applySetup(d);if(d.scores)for(const k in d.scores)S.scores[k]=cleanArr(d.scores[k])}render()}
 render();
-if(!window.firebase||String(firebaseConfig.apiKey).indexOf('PASTE')===0)goLocal();
+if(String(firebaseConfig.apiKey).indexOf('PASTE')===0)goLocal();
+else if(!window.firebase)goLocal('The live scoring code couldn\'t load, so scores save on this device only. Check your internet connection, turn off any ad or content blocker for this site, and reload.');
 else{
   try{firebase.initializeApp(firebaseConfig);ref=firebase.database().ref(DB_PATH)}catch(e){ref=null;goLocal()}
   if(ref){
