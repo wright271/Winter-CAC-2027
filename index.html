@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Winter CAC 2027</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Passion+One:wght@400;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Passion+One:wght@400;700&family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: clubhouse scoreboard, cheeky but organised, quick to read on a phone on the cart
    IDEA: the hand-lettered tournament whiteboard: Team Day 1, Team Day 2, Player / Day 1 / Day 2 / Super Ball
@@ -24,7 +24,7 @@ header{background:var(--teal);color:#fff;padding:18px max(4vw,14px) 0;position:r
 header::after{content:"";position:absolute;inset:auto 0 0 0;height:6px;background:linear-gradient(90deg,#9a3d20 0 30%,#163639 30% 70%,#9a3d20 70%)}
 .hd{max-width:1240px;margin:0 auto;display:flex;gap:18px;align-items:center}
 .hd img{width:clamp(64px,10vw,96px);height:auto;filter:drop-shadow(0 0 1.5px rgba(255,255,255,.9)) drop-shadow(0 6px 10px rgba(0,0,0,.35))}
-.hd h1{font-size:clamp(36px,6vw,56px);line-height:1;margin:0;font-weight:700}
+.hd h1{font:600 clamp(38px,6.4vw,60px)/1 "Barlow Condensed","Arial Narrow",sans-serif;margin:0;letter-spacing:.005em}
 .hd p{margin:4px 0 0;color:#cfe0dc;font-size:15px}
 .pill{margin-left:auto;align-self:flex-start;font-size:13px;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.12);white-space:nowrap}
 .pill.ok::before{content:"● ";color:#8dc257}.pill.warn::before{content:"● ";color:#eaa53a}
@@ -52,7 +52,7 @@ table{border-collapse:collapse;width:100%}
 .pos{width:2.6em;font-weight:700;color:var(--mute)}
 .pts{font:400 26px/1 "Passion One",sans-serif}
 .lead .pts{color:var(--beer)}
-.nm{font-weight:600;line-height:1.25}.nm span{display:block;font-weight:500;color:var(--mute);font-size:14px}
+.nm{font-weight:500;line-height:1.3}.nm span{display:block;font-weight:500}
 .hc{color:var(--mute);font-size:13px;font-weight:500}
 .lb .sel{color:var(--ink);font-weight:700}.lb td.dim{color:var(--mute)}
 .det>td{background:var(--soft);padding:10px 8px;max-width:1px}
@@ -230,7 +230,7 @@ function scoreView(){
   return `${note?`<p class="note">${esc(note)}</p>`:''}<div class="ctl">
   <div class="seg" role="group" aria-label="Day">${[1,2].map(x=>`<button data-day="${x}" aria-pressed="${d===x}">Day ${x}</button>`).join('')}</div>
   ${d===2&&!S.lock?'<p class="note" style="margin:0">Day 2 teams aren\'t locked yet, so these pairings can still change. Scores are saved per player, so nothing is lost if they do.</p>':''}
-  <div class="teams">${teams.map((x,j)=>`<button data-team="${j}" aria-pressed="${j===UI.team}"><b>${esc(name(x[0]))}</b><br>${esc(name(x[1]))}</button>`).join('')}</div>
+  <div class="teams">${teams.map((x,j)=>`<button data-team="${j}" aria-pressed="${j===UI.team}">${esc(name(x[0]))}<br>${esc(name(x[1]))}</button>`).join('')}</div>
   <div class="holes">${holeBtns}</div></div>
   <div class="hole"><div class="top"><h2>Hole ${k+1}</h2><span>Par ${PAR[k]}</span><span>Hcp ${HCP[k]}</span><b>${hp==null?'':hp+' team pts'}</b></div>
   ${player(t[0])}${player(t[1])}
