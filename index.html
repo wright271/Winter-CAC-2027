@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Winter CAC 2027</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Passion+One:wght@400;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: clubhouse scoreboard, cheeky but organised, quick to read on a phone on the cart
+   IDEA: the hand-lettered tournament whiteboard: Team Day 1, Team Day 2, Player / Day 1 / Day 2 / Super Ball
+   PICTURE: the live board itself, with the event crest in the deep-teal header band
+   COLOUR and TYPE: crest teal #163639 band, rust #9a3d20 accent, beer gold for leaders; Passion One + Barlow
+   LAYOUT: header band with crest and tabs; board in three columns when wide, segmented tabs on phones */
+:root{color-scheme:light dark;--bg:light-dark(#f3f5f2,#0b1c1e);--card:light-dark(#fff,#12292c);--ink:light-dark(#10282a,#e8efe9);--mute:light-dark(#5b6e6d,#94a9a7);--teal:#163639;--rust:light-dark(#9a3d20,#e57b52);--beer:light-dark(#c9831c,#eaa53a);--beerbg:light-dark(#fbefd9,#3a2c12);--green:light-dark(#4a7424,#8dc257);--line:light-dark(#dde4df,#244143);--soft:light-dark(#eef2ee,#183336)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:"Passion One",Impact,sans-serif;font-weight:400;letter-spacing:.01em}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--beer);outline-offset:2px}
+header{background:var(--teal);color:#fff;padding:18px max(4vw,14px) 0;position:relative;overflow:hidden}
+header::after{content:"";position:absolute;inset:auto 0 0 0;height:6px;background:linear-gradient(90deg,#9a3d20 0 30%,#163639 30% 70%,#9a3d20 70%)}
+.hd{max-width:1240px;margin:0 auto;display:flex;gap:18px;align-items:center}
+.hd img{width:clamp(64px,10vw,96px);height:auto;filter:drop-shadow(0 0 1.5px rgba(255,255,255,.9)) drop-shadow(0 6px 10px rgba(0,0,0,.35))}
+.hd h1{font-size:clamp(36px,6vw,56px);line-height:1;margin:0;font-weight:700}
+.hd p{margin:4px 0 0;color:#cfe0dc;font-size:15px}
+.pill{margin-left:auto;align-self:flex-start;font-size:13px;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.12);white-space:nowrap}
+.pill.ok::before{content:"● ";color:#8dc257}.pill.warn::before{content:"● ";color:#eaa53a}
+nav{max-width:1240px;margin:14px auto 0;display:flex;gap:4px;overflow-x:auto;padding-bottom:6px}
+nav a{flex:none;color:#d6e4e1;text-decoration:none;padding:10px 16px;border-radius:10px 10px 0 0;font-weight:600;min-height:44px}
+nav a[aria-current]{background:var(--bg);color:var(--ink)}
+main{max-width:1240px;margin:0 auto;padding:20px max(4vw,14px) 60px}
+.note{background:var(--beerbg);border-radius:10px;padding:10px 14px;margin:0 0 16px;font-size:15px}
+.seg{display:flex;gap:4px;background:var(--soft);padding:4px;border-radius:12px;margin:0 0 14px;flex-wrap:wrap}
+.seg button{flex:1 1 auto;border:0;background:none;padding:9px 12px;border-radius:9px;font-weight:600;min-height:40px}
+.seg button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.boards{display:grid;gap:20px}
+.boards>.seg{display:flex}
+.panel{display:none;background:var(--card);border-radius:14px;padding:14px 14px 8px;border:1px solid var(--line)}
+.panel.on{display:block}
+.panel h2{margin:0 0 6px;font-size:30px;line-height:1.05;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.panel h2 small{font:600 13px Barlow,sans-serif;color:var(--mute)}
+@media(min-width:1100px){.boards{grid-template-columns:1fr 1fr 1.35fr}.boards>.seg{display:none}.panel{display:block}}
+table{border-collapse:collapse;width:100%}
+.lb td,.lb th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.lb th{font-size:13px;color:var(--mute);font-weight:600}
+.lb .r,.card td{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.lb tr.row{cursor:pointer}.lb tr.row:hover td{background:var(--soft)}
+.lb tr.lead td{background:var(--beerbg)}
+.pos{width:2.6em;font-weight:700;color:var(--mute)}
+.pts{font:400 26px/1 "Passion One",sans-serif}
+.lead .pts{color:var(--beer)}
+.nm{font-weight:600;line-height:1.25}.nm span{display:block;font-weight:500;color:var(--mute);font-size:14px}
+.hc{color:var(--mute);font-size:13px;font-weight:500}
+.lb .sel{color:var(--ink);font-weight:700}.lb td.dim{color:var(--mute)}
+.det>td{background:var(--soft);padding:10px 8px;max-width:1px}
+.scroll{overflow-x:auto}
+.card{font-size:14px;min-width:640px}
+.card th,.card td{padding:5px 4px;border-bottom:1px solid var(--line)}
+.card th{font-weight:600;color:var(--mute);text-align:right}
+.card th:first-child,.card td:first-child{text-align:left;white-space:nowrap;position:sticky;left:0;background:inherit}
+.card tr{background:var(--card)}.det .card tr{background:var(--soft)}
+.card .sum{font-weight:700;background:color-mix(in srgb,var(--line) 50%,transparent)}
+.card tr.tp td{font-weight:700;color:var(--rust)}
+.card sup{color:var(--rust);font-size:10px;margin-left:1px}
+.card .best{color:var(--green);font-weight:700}
+.card .hdr td{color:var(--mute);font-size:13px}
+/* score entry */
+.ctl{display:grid;gap:12px;margin-bottom:14px}
+.teams{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.teams button{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 10px;text-align:left;font-size:14px;line-height:1.25;min-height:44px}
+.teams button[aria-pressed=true]{border-color:var(--rust);box-shadow:inset 0 0 0 2px var(--rust)}
+.holes{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px}
+.holes button{border:1px solid var(--line);background:var(--card);border-radius:8px;min-height:40px;font-weight:700;font-variant-numeric:tabular-nums}
+.holes button.done{background:var(--teal);color:#fff;border-color:var(--teal)}
+.holes button.part{background:var(--beerbg)}
+.holes button[aria-pressed=true]{outline:3px solid var(--rust);outline-offset:1px}
+.hole{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-bottom:16px}
+.hole .top{background:var(--teal);color:#fff;padding:12px 16px;display:flex;align-items:baseline;gap:16px;flex-wrap:wrap}
+.hole .top h2{margin:0;font-size:40px;line-height:1}
+.hole .top span{color:#cfe0dc;font-weight:600}
+.hole .top b{margin-left:auto;font:400 30px "Passion One",sans-serif;color:#eaa53a}
+.pl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line)}
+.pl .who{font-weight:700;font-size:18px;line-height:1.2}
+.pl .meta{color:var(--mute);font-size:14px}
+.dots{color:var(--rust);letter-spacing:2px}
+.step{display:flex;align-items:center;gap:6px}
+.step button{width:52px;height:52px;border-radius:12px;border:1px solid var(--line);background:var(--soft);font-size:26px;font-weight:700;line-height:1}
+.step output{width:56px;text-align:center;font:400 40px/1 "Passion One",sans-serif}
+.step .clr{width:36px;height:36px;font-size:16px;background:none;border:0;color:var(--mute)}
+.res{grid-column:1/-1;font-size:15px;font-weight:600}
+.res em{font-style:normal;color:var(--green)}
+.nx{display:flex;gap:8px;padding:12px 16px}
+.nx button,.btn{flex:1;min-height:48px;border-radius:12px;border:0;background:var(--rust);color:#fff;font-weight:700;padding:0 16px}
+.nx button.ghost,.btn.ghost{background:var(--soft);color:var(--ink)}
+/* setup */
+.grid8{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-bottom:24px}
+.tc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.tc h3{margin:0 0 8px;font-size:22px}
+.fr{display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:8px;margin-bottom:8px}
+.fr input{width:100%;min-height:44px;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.fr input[type=number]{text-align:center}
+.lbl{display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:8px;font-size:13px;color:var(--mute);font-weight:600}
+section.blk{margin:0 0 28px}
+section.blk>h2{font-size:32px;margin:0 0 4px}
+section.blk>p{margin:0 0 12px;color:var(--mute);max-width:70ch}
+.pairs{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px;margin-bottom:12px}
+.pairs div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-weight:600}
+.pairs small{color:var(--mute);font-weight:500}
+.row-btns{display:flex;gap:8px;flex-wrap:wrap}.row-btns .btn{flex:0 1 auto}
+.course td,.course th{text-align:center}
+@media(max-width:600px){.hd p{font-size:13px}.pill{display:none}.holes{grid-template-columns:repeat(6,minmax(0,1fr))}.panel h2{font-size:26px}}
+@media(prefers-reduced-motion:no-preference){.pts,.step output{transition:color .3s}}
+</style>
+</head>
+<body>
+<header>
+  <div class="hd">
+    <img src="logo.png" alt="Winter CAC 2027 crest">
+    <div><h1>Winter CAC 2027</h1><p>ChampionsGate National · Par 72 · Net Stableford</p></div>
+    <span class="pill" id="pill">Connecting…</span>
+  </div>
+  <nav id="nav"><a href="#board">Leaderboard</a><a href="#score">Enter scores</a><a href="#setup">Teams</a></nav>
+</header>
+<main id="main"><p>Loading the board…</p></main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+/* =========================================================
+   SETUP — paste your Firebase web config here
+   (Firebase console → Project settings → Your apps → Web app)
+   ========================================================= */
+const firebaseConfig = {
+  apiKey: "PASTE_API_KEY",
+  authDomain: "",
+  databaseURL: "",
+  projectId: "",
+  storageBucket: "",
+  messagingSenderId: "",
+  appId: ""
+};
+const DB_PATH = "wintercac2027";       // the key in the database
+const ADMIN_PASSWORD = "cac2027";      // unlocks the Teams tab
+</script>
+<script>
+{
+const PAR=[4,5,4,4,3,4,5,4,4,3,4,3,4,5,3,4,4,5];
+const HCP=[1,15,3,9,17,5,11,13,7,8,4,18,12,10,14,6,16,2];
+const NAMES={'-3':'Albatross','-2':'Eagle','-1':'Birdie','0':'Par','1':'Bogey'};
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const blank=()=>Array(18).fill(null);
+const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+let S={players:Array.from({length:16},()=>({n:'',h:0})),lock:null,scores:{}};
+const UI=Object.assign({panel:'t1',metric:'sb',day:1,team:0,hole:0,open:null},ls.get('wcac-ui')||{});
+let mode='connecting',readOnly=false,note='';
+const main=document.getElementById('main'),pill=document.getElementById('pill');
+
+/* ---------- scoring ---------- */
+const hcpOf=i=>Math.round(Number(S.players[i].h)||0);
+function strokes(h,k){const hi=HCP[k];if(h>=0)return Math.floor(h/18)+(hi<=h%18?1:0);const p=-h;return -(Math.floor(p/18)+(hi>18-p%18?1:0))}
+function pts(g,k,h){if(g==null)return null;const d=g-strokes(h,k)-PAR[k];return Math.max(0,Math.min(5,2-d))}
+const name=i=>S.players[i].n.trim()||'Player '+(i+1);
+const gross=(d,i)=>S.scores['d'+d+'-p'+i]||blank();
+const parr=(d,i)=>gross(d,i).map((g,k)=>pts(g,k,hcpOf(i)));
+const sum=a=>a.reduce((s,v)=>s+(v||0),0);
+const thru=a=>a.filter(v=>v!=null).length;
+const superArr=i=>{const a=parr(1,i),b=parr(2,i);return a.map((v,k)=>v==null&&b[k]==null?null:Math.max(v??-1,b[k]??-1))};
+const cb=a=>[sum(a),sum(a.slice(9)),sum(a.slice(12)),sum(a.slice(15)),a[17]||0];
+function cmpCb(a,b){for(let k=0;k<5;k++)if(a[k]!==b[k])return b[k]-a[k];return 0}
+function rankDay1(){return [...Array(16).keys()].sort((x,y)=>cmpCb(cb(parr(1,x)),cb(parr(1,y)))||x-y)}
+const day1Teams=()=>[...Array(8).keys()].map(k=>[2*k,2*k+1]);
+function autoDay2(){const r=rankDay1();return [...Array(8).keys()].map(k=>[r[k],r[15-k]])}
+const day2Teams=()=>S.lock||autoDay2();
+const teamsFor=d=>d===1?day1Teams():day2Teams();
+function teamData(t,d){const a=parr(d,t[0]),b=parr(d,t[1]);const holes=a.map((v,k)=>v==null&&b[k]==null?null:(v||0)+(b[k]||0));return{t,holes,total:sum(holes),thru:a.filter((v,k)=>v!=null&&b[k]!=null).length}}
+function places(list,val){let out=[],prev=null,pos=0;list.forEach((x,i)=>{const v=val(x);if(v!==prev){pos=i+1;prev=v}out.push(pos)});return out.map((p,i)=>(out.filter(q=>q===p).length>1?'T':'')+p)}
+const resName=(g,k,h)=>{const d=g-strokes(h,k)-PAR[k];return d<=-3?'Albatross':d>=2?'Double bogey or worse':NAMES[d]};
+
+/* ---------- views ---------- */
+function cardTable(rows){
+  const cols=k=>k;const head=['Hole',...[1,2,3,4,5,6,7,8,9],'Out',...[10,11,12,13,14,15,16,17,18],'In','Tot'];
+  const cell=(r,vals)=>{const o=[],f=vals.slice(0,9),b=vals.slice(9);const S9=a=>r.sum?(a.some(v=>v!=null)?sum(a):''):'';
+    f.forEach((v,k)=>o.push(`<td>${r.fmt?r.fmt(v,k):esc(v??'')}</td>`));o.push(`<td class="sum">${S9(f)}</td>`);
+    b.forEach((v,k)=>o.push(`<td>${r.fmt?r.fmt(v,k+9):esc(v??'')}</td>`));o.push(`<td class="sum">${S9(b)}</td><td class="sum">${S9(vals)}</td>`);return o.join('')};
+  return `<div class="scroll"><table class="card"><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${
+    rows.map(r=>`<tr class="${r.cls||''}"><td>${r.label}</td>${cell(r,r.vals)}</tr>`).join('')}</tbody></table></div>`}
+const parRow={label:'Par',vals:PAR,sum:true,cls:'hdr'},hcpRow={label:'Hcp',vals:HCP,cls:'hdr'};
+const grossRow=(d,i,label)=>({label,vals:gross(d,i),sum:true,fmt:(v,k)=>{const s=strokes(hcpOf(i),k);return (v??'')+(s>0?`<sup>${'•'.repeat(s)}</sup>`:s<0?'<sup>+</sup>':'')}});
+
+function teamPanel(d){
+  const rows=teamsFor(d).map(t=>teamData(t,d)).sort((a,b)=>b.total-a.total||b.thru-a.thru);
+  const pl=places(rows,r=>r.total);const any=rows.some(r=>r.thru>0||r.total>0);
+  const sub=d===2&&!S.lock?'pairings provisional':'2 players · points added';
+  return `<section class="panel ${UI.panel==='t'+d?'on':''}"><h2>Team · Day ${d}<small>${sub}</small></h2><table class="lb"><thead><tr><th>Pos</th><th>Team</th><th class="r">Thru</th><th class="r">Pts</th></tr></thead><tbody>${
+  rows.map((r,i)=>{const key='t'+d+'-'+r.t.join('-'),open=UI.open===key;
+    return `<tr class="row ${any&&pl[i].replace('T','')==='1'?'lead':''}" data-open="${key}"><td class="pos">${any?pl[i]:'–'}</td><td class="nm">${esc(name(r.t[0]))}<span>${esc(name(r.t[1]))}</span></td><td class="r dim">${r.thru===18?'F':r.thru||'–'}</td><td class="r pts">${r.total}</td></tr>${
+    open?`<tr class="det"><td colspan="4">${cardTable([parRow,hcpRow,grossRow(d,r.t[0],esc(name(r.t[0]))),{label:'pts',vals:parr(d,r.t[0]),sum:true},grossRow(d,r.t[1],esc(name(r.t[1]))),{label:'pts',vals:parr(d,r.t[1]),sum:true},{label:'Team',vals:r.holes,sum:true,cls:'tp'}])}</td></tr>`:''}`}).join('')}</tbody></table></section>`}
+
+function indPanel(){
+  const m=UI.metric;const rows=[...Array(16).keys()].map(i=>{const a=parr(1,i),b=parr(2,i),s=superArr(i);return{i,d1:sum(a),t1:thru(a),d2:sum(b),t2:thru(b),sb:sum(s),cb:cb(m==='d1'?a:m==='d2'?b:s)}});
+  rows.sort((x,y)=>cmpCb(x.cb,y.cb)||x.i-y.i);const pl=places(rows,r=>r[m]);const any=rows.some(r=>r.t1||r.t2);
+  const th=(k,l)=>`<th class="r ${m===k?'sel':''}">${l}</th>`;
+  return `<section class="panel ${UI.panel==='ind'?'on':''}"><h2>Individual<small>net · tap a column to rank by it</small></h2>
+  <div class="seg" role="group" aria-label="Rank by">${[['d1','Day 1'],['d2','Day 2'],['sb','Super Ball']].map(([k,l])=>`<button data-metric="${k}" aria-pressed="${m===k}">${l}</button>`).join('')}</div>
+  <table class="lb"><thead><tr><th>Pos</th><th>Player</th>${th('d1','Day 1')}${th('d2','Day 2')}${th('sb','Super')}</tr></thead><tbody>${
+  rows.map((r,i)=>{const key='p'+r.i,open=UI.open===key;const c=(k,v,t)=>`<td class="r ${m===k?'pts':'dim'}">${t===0?'–':v}${t!=null&&t>0&&t<18?`<span class="hc"> (${t})</span>`:''}</td>`;
+    return `<tr class="row ${any&&pl[i].replace('T','')==='1'?'lead':''}" data-open="${key}"><td class="pos">${any?pl[i]:'–'}</td><td class="nm">${esc(name(r.i))} <span class="hc" style="display:inline">${hcpOf(r.i)<0?'+'+(-hcpOf(r.i)):hcpOf(r.i)}</span></td>${c('d1',r.d1,r.t1)}${c('d2',r.d2,r.t2)}${c('sb',r.sb)}</tr>${
+    open?`<tr class="det"><td colspan="5">${indCard(r.i)}</td></tr>`:''}`}).join('')}</tbody></table>
+  <p class="hc">Super Ball = your better points score on each hole across both days. Number in brackets = holes played so far.</p></section>`}
+function indCard(i){const a=parr(1,i),b=parr(2,i),s=superArr(i);
+  const mark=(arr,other)=>(v,k)=>v==null?'':`<span class="${v!=null&&(other[k]==null||v>=other[k])&&s[k]!=null?'best':''}">${v}</span>`;
+  return cardTable([parRow,hcpRow,grossRow(1,i,'Day 1'),{label:'pts',vals:a,sum:true,fmt:mark(a,b)},grossRow(2,i,'Day 2'),{label:'pts',vals:b,sum:true,fmt:mark(b,a)},{label:'Super Ball',vals:s,sum:true,cls:'tp'}])}
+
+function boardView(){
+  const done1=[...Array(16).keys()].every(i=>thru(parr(1,i))===18);
+  const n=!S.lock?`<p class="note">${done1?'Day 1 is complete.':'Day 1 is still in progress.'} Day 2 teams pair the best Day 1 player with the worst, 2nd with 2nd-worst, and so on. They update live until they're locked on the Teams tab.</p>`:'';
+  return `${note?`<p class="note">${esc(note)}</p>`:''}${n}<div class="boards"><div class="seg" role="group" aria-label="Board">${[['t1','Team Day 1'],['t2','Team Day 2'],['ind','Individual']].map(([k,l])=>`<button data-panel="${k}" aria-pressed="${UI.panel===k}">${l}</button>`).join('')}</div>${teamPanel(1)}${teamPanel(2)}${indPanel()}</div>`}
+
+function scoreView(){
+  const d=UI.day,teams=teamsFor(d);UI.team=Math.min(UI.team,7);const t=teams[UI.team],k=UI.hole;
+  const td=teamData(t,d);
+  const holeBtns=PAR.map((_,h)=>{const n=t.filter(i=>gross(d,i)[h]!=null).length;return `<button data-hole="${h}" class="${n===2?'done':n?'part':''}" aria-pressed="${h===k}">${h+1}</button>`}).join('');
+  const player=i=>{const g=gross(d,i)[k],h=hcpOf(i),s=strokes(h,k),p=pts(g,k,h);
+    return `<div class="pl"><div><div class="who">${esc(name(i))}</div><div class="meta">Hcp ${h<0?'+'+(-h):h} · ${s>0?`<span class="dots">${'●'.repeat(s)}</span> ${s} stroke${s>1?'s':''}`:s<0?'gives 1 back':'no stroke'}</div></div>
+    <div class="step"><button data-step="-1" data-p="${i}" aria-label="One less for ${esc(name(i))}" ${readOnly?'disabled':''}>−</button><output aria-live="polite">${g??'–'}</output><button data-step="1" data-p="${i}" aria-label="One more for ${esc(name(i))}" ${readOnly?'disabled':''}>+</button><button class="clr" data-clear="${i}" aria-label="Clear" ${readOnly?'disabled':''}>✕</button></div>
+    <div class="res">${g==null?'<span class="hc">No score yet · tap + to start at par</span>':`Net ${g-s} · ${resName(g,k,h)} · <em>${p} pt${p===1?'':'s'}</em>`}</div></div>`};
+  const hp=td.holes[k];
+  return `${note?`<p class="note">${esc(note)}</p>`:''}<div class="ctl">
+  <div class="seg" role="group" aria-label="Day">${[1,2].map(x=>`<button data-day="${x}" aria-pressed="${d===x}">Day ${x}</button>`).join('')}</div>
+  ${d===2&&!S.lock?'<p class="note" style="margin:0">Day 2 teams aren\'t locked yet, so these pairings can still change. Scores are saved per player, so nothing is lost if they do.</p>':''}
+  <div class="teams">${teams.map((x,j)=>`<button data-team="${j}" aria-pressed="${j===UI.team}"><b>${esc(name(x[0]))}</b><br>${esc(name(x[1]))}</button>`).join('')}</div>
+  <div class="holes">${holeBtns}</div></div>
+  <div class="hole"><div class="top"><h2>Hole ${k+1}</h2><span>Par ${PAR[k]}</span><span>Hcp ${HCP[k]}</span><b>${hp==null?'':hp+' team pts'}</b></div>
+  ${player(t[0])}${player(t[1])}
+  <div class="nx"><button class="ghost" data-go="-1" ${k===0?'disabled':''}>← Hole ${k}</button><button data-go="1" ${k===17?'disabled':''}>Hole ${k+2} →</button></div></div>
+  <h2 style="font-size:28px;margin:0 0 6px">Day ${d} card · ${td.total} pts thru ${td.thru}</h2>
+  ${cardTable([parRow,hcpRow,grossRow(d,t[0],esc(name(t[0]))),{label:'pts',vals:parr(d,t[0]),sum:true},grossRow(d,t[1],esc(name(t[1]))),{label:'pts',vals:parr(d,t[1]),sum:true},{label:'Team',vals:td.holes,sum:true,cls:'tp'}])}
+  <p class="hc">Dots = handicap strokes received on that hole.</p>`}
+
+function setupView(){
+  if(!admin)return `<section class="blk" style="max-width:420px"><h2>Teams &amp; handicaps</h2><p>Enter the admin password to set players, handicaps and Day 2 pairings.</p>
+  <div class="fr" style="grid-template-columns:minmax(0,1fr) auto"><input id="pw" type="password" placeholder="Admin password" autocomplete="current-password"><button class="btn" data-act="login">Unlock</button></div>
+  ${UI.pwErr?'<p class="note">That password isn\'t right.</p>':''}</section>
+  <section class="blk"><h2>Day 2 teams</h2><div class="pairs">${day2Teams().map((p,k)=>`<div>Team ${k+1}: ${esc(name(p[0]))} &amp; ${esc(name(p[1]))}</div>`).join('')}</div></section>`;
+  const r=rankDay1(),seed=i=>r.indexOf(i)+1;const pairs=day2Teams();
+  return `${note?`<p class="note">${esc(note)}</p>`:''}<section class="blk"><h2>Day 1 teams</h2><p>Enter each pair and their playing handicap. For a plus handicap, type a negative number (+2 → −2). A 4 handicap gets one stroke on the four hardest holes (Hcp 1–4); 20 gets one on every hole plus a second on Hcp 1–2.</p>
+  <div class="grid8">${day1Teams().map((t,k)=>`<div class="tc"><h3>Team ${k+1}</h3><div class="lbl"><span>Name</span><span>Handicap</span></div>${t.map(i=>`<div class="fr"><input id="n${i}" data-n="${i}" value="${esc(S.players[i].n)}" placeholder="Player ${i+1}" autocomplete="off" ${readOnly?'disabled':''}><input id="h${i}" data-h="${i}" type="number" inputmode="numeric" step="1" min="-10" max="54" value="${esc(S.players[i].h)}" ${readOnly?'disabled':''}></div>`).join('')}</div>`).join('')}</div></section>
+  <section class="blk"><h2>Day 2 teams ${S.lock?'· locked':'· live from Day 1'}</h2><p>${S.lock?'These pairings are fixed. Unlock to go back to live pairing from the Day 1 standings.':'Best Day 1 player plays with the worst, 2nd with 15th, and so on. Ties are split on back 9, then last 6, last 3 and the 18th. Lock the pairings once Day 1 is in.'}</p>
+  <div class="pairs">${pairs.map((p,k)=>`<div>Team ${k+1}: ${esc(name(p[0]))} &amp; ${esc(name(p[1]))}<br><small>Day 1 rank ${seed(p[0])} &amp; ${seed(p[1])}</small></div>`).join('')}</div>
+  <div class="row-btns">${S.lock?`<button class="btn ghost" data-act="unlock" ${readOnly?'disabled':''}>Unlock pairings</button>`:`<button class="btn" data-act="lock" ${readOnly?'disabled':''}>Lock Day 2 pairings</button>`}</div></section>
+  <section class="blk"><h2>Course</h2><p>ChampionsGate National, black tees.</p>${cardTable([parRow,hcpRow])}</section>
+  <section class="blk"><h2>Start over</h2><p>Clears every score from both days. Players and handicaps stay.</p><div class="row-btns"><button class="btn ghost" data-act="${UI.confirm?'wipe':'confirm'}" ${readOnly?'disabled':''}>${UI.confirm?'Tap again to clear all scores':'Clear all scores'}</button><button class="btn ghost" data-act="logout">Lock admin</button></div></section>`}
+
+function render(){
+  const v=(location.hash||'#board').slice(1);const view=['board','score','setup'].includes(v)?v:'board';
+  document.querySelectorAll('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+view));
+  if(view==='setup'&&main.dataset.v==='setup'&&main.contains(document.activeElement)&&document.activeElement.matches('[data-n],[data-h]'))return;
+  main.dataset.v=view;
+  main.innerHTML=view==='score'?scoreView():view==='setup'?setupView():boardView();
+  pill.className='pill '+(mode==='live'?'ok':'warn');
+  pill.textContent=mode==='live'?'Live · synced':mode==='local'?'This device only':mode==='offline'?'Offline · will sync':'Connecting…';
+  ls.set('wcac-ui',{panel:UI.panel,metric:UI.metric,day:UI.day,team:UI.team,hole:UI.hole});
+}
+
+/* ---------- saving ---------- */
+let ref=null;
+const persist=()=>ls.set('wcac-data',S);
+function fail(e){const c=String(e&&e.code||e&&e.message||'error');
+  note=/permission/i.test(c)?'The database refused the save. Publish database.rules.json in the Firebase console (Realtime Database → Rules), then try again.':'A change didn\'t save ('+c+'). Check your connection and enter it again.';render()}
+function setScore(key,k,v){if(!ref){persist();return}ref.child('scores/'+key+'/h'+k).set(v).catch(fail)}
+const setupTimers={};
+const pendP={};
+function savePlayer(i){if(!ref){persist();return}clearTimeout(setupTimers[i]);const v={n:S.players[i].n,h:S.players[i].h};pendP[i]=v;
+  setupTimers[i]=setTimeout(()=>{ref.child('setup/players/'+i).set(v).catch(fail).finally(()=>{if(pendP[i]===v)delete pendP[i]})},400)}
+function saveLock(){if(!ref){persist();return}ref.child('setup/lock').set(S.lock).catch(fail)}
+const okScore=v=>Number.isInteger(v)&&v>0&&v<30?v:null;
+const cleanArr=g=>{if(!g||typeof g!=='object')return blank();return Array.isArray(g)&&g.length===18&&!('h0' in g)?g.map(okScore):blank().map((_,k)=>okScore(g['h'+k]))};
+function applySetup(d){if(!d)return;const P=d.players||{};
+  S.players=S.players.map((old,i)=>{if(typeof pendP!=="undefined"&&pendP[i])return {...pendP[i]};const p=P[i];return p?{n:String(p.n||'').slice(0,40),h:Number.isFinite(+p.h)?+p.h:0}:{n:'',h:0}});
+  const ok=Array.isArray(d.lock)&&d.lock.length===8&&d.lock.every(t=>Array.isArray(t)&&t.length===2&&t.every(i=>Number.isInteger(i)&&i>=0&&i<16));S.lock=ok?d.lock:null}
+let admin=false;try{admin=sessionStorage.getItem('wcac-admin')==='1'}catch{}
+
+/* ---------- events ---------- */
+main.addEventListener('click',e=>{const b=e.target.closest('button,tr.row');if(!b)return;const ds=b.dataset;
+  if(ds.panel){UI.panel=ds.panel}
+  else if(ds.metric){UI.metric=ds.metric}
+  else if(ds.open){UI.open=UI.open===ds.open?null:ds.open}
+  else if(ds.day){UI.day=+ds.day}
+  else if(ds.team){UI.team=+ds.team}
+  else if(ds.hole){UI.hole=+ds.hole}
+  else if(ds.go){UI.hole=Math.max(0,Math.min(17,UI.hole+ +ds.go))}
+  else if(ds.step||ds.clear){const i=+(ds.p??ds.clear),key='d'+UI.day+'-p'+i,arr=[...gross(UI.day,i)],k=UI.hole,g=arr[k];
+    arr[k]=ds.clear?null:g==null?(ds.step==='1'?PAR[k]:PAR[k]-1):Math.max(1,Math.min(15,g+ +ds.step));
+    if(arr[k]===g)return;S.scores[key]=arr;setScore(key,k,arr[k])}
+  else if(ds.act==='lock'){S.lock=autoDay2();saveLock()}
+  else if(ds.act==='unlock'){S.lock=null;saveLock()}
+  else if(ds.act==='login'){const v=(document.getElementById('pw')||{}).value;if(v===ADMIN_PASSWORD){admin=true;UI.pwErr=false;try{sessionStorage.setItem('wcac-admin','1')}catch{}}else UI.pwErr=true}
+  else if(ds.act==='logout'){admin=false;try{sessionStorage.removeItem('wcac-admin')}catch{}}
+  else if(ds.act==='confirm'){UI.confirm=true;setTimeout(()=>{UI.confirm=false;render()},5000)}
+  else if(ds.act==='wipe'){UI.confirm=false;const keys=Object.keys(S.scores);S.scores={};
+    if(ref)ref.child('scores').remove().catch(fail);else persist()}
+  render()});
+main.addEventListener('input',e=>{const t=e.target;if(t.dataset.n!=null){S.players[+t.dataset.n].n=t.value.slice(0,40)}else if(t.dataset.h!=null){const v=parseFloat(t.value);S.players[+t.dataset.h].h=Number.isFinite(v)?Math.max(-10,Math.min(54,v)):0}else return;savePlayer(+(t.dataset.n??t.dataset.h))});
+main.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='pw'){e.preventDefault();document.querySelector('[data-act=login]').click()}});
+main.addEventListener('focusout',e=>{if(e.target.tagName==='INPUT')setTimeout(()=>{if(!(main.contains(document.activeElement)&&document.activeElement.matches('[data-n],[data-h]')))render()},50)});
+addEventListener('hashchange',()=>{UI.open=null;render();scrollTo(0,0)});
+
+/* ---------- connect ---------- */
+function goLocal(){mode='local';note='Firebase isn\'t set up yet, so scores save on this device only. Paste your config at the top of index.html.';const d=ls.get('wcac-data');if(d){applySetup(d);if(d.scores)for(const k in d.scores)S.scores[k]=cleanArr(d.scores[k])}render()}
+render();
+if(!window.firebase||String(firebaseConfig.apiKey).indexOf('PASTE')===0)goLocal();
+else{
+  try{firebase.initializeApp(firebaseConfig);ref=firebase.database().ref(DB_PATH)}catch(e){ref=null;goLocal()}
+  if(ref){
+    const timer=setTimeout(()=>{note='Can\'t reach the score server yet. What you see may be out of date.';render()},10000);
+    firebase.database().ref('.info/connected').on('value',c=>{mode=c.val()?'live':'offline';render()});
+    ref.on('value',snap=>{clearTimeout(timer);if(note.startsWith('Can'))note='';const v=snap.val()||{};
+      applySetup(v.setup||{});const next={};const sc=v.scores||{};
+      for(const k in sc)if(/^d[12]-p([0-9]|1[0-5])$/.test(k))next[k]=cleanArr(sc[k]);
+      S.scores=next;render()},e=>{clearTimeout(timer);fail(e)});
+  }
+}
+}
+</script>
+</body>
+</html>

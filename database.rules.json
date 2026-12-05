@@ -1,0 +1,36 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "wintercac2027": {
+      ".read": true,
+      ".write": true,
+      "setup": {
+        "players": {
+          "$i": {
+            ".validate": "$i.matches(/^([0-9]|1[0-5])$/) && newData.hasChildren(['n','h'])",
+            "n": { ".validate": "newData.isString() && newData.val().length <= 40" },
+            "h": { ".validate": "newData.isNumber() && newData.val() >= -10 && newData.val() <= 54" },
+            "$other": { ".validate": false }
+          }
+        },
+        "lock": {
+          "$t": {
+            ".validate": "$t.matches(/^[0-7]$/)",
+            "$j": { ".validate": "$j.matches(/^[01]$/) && newData.isNumber() && newData.val() >= 0 && newData.val() <= 15" }
+          }
+        },
+        "$other": { ".validate": false }
+      },
+      "scores": {
+        "$card": {
+          ".validate": "$card.matches(/^d[12]-p([0-9]|1[0-5])$/)",
+          "$hole": {
+            ".validate": "$hole.matches(/^h([0-9]|1[0-7])$/) && newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 29"
+          }
+        }
+      },
+      "$other": { ".validate": false }
+    }
+  }
+}

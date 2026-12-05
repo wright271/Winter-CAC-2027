@@ -1,0 +1,10 @@
+node_modules/
+*.log
+.DS_Store
+.vercel
+
+# Service account keys grant admin access to the Firebase project — never commit one.
+*serviceaccount*.json
+*-adminsdk-*.json
+*.pem
+*.p12
