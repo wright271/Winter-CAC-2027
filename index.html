@@ -55,6 +55,7 @@ table{border-collapse:collapse;width:100%}
 .nm{font-weight:500;line-height:1.3}.nm span{display:block;font-weight:500}
 .hc{color:var(--mute);font-size:13px;font-weight:500}
 .lb .sel{color:var(--ink);font-weight:700}.lb td.dim{color:var(--mute)}
+.lb .thru{display:block;font:500 12px/1.2 Barlow,sans-serif;color:var(--mute);margin-top:2px}
 .det>td{background:var(--soft);padding:10px 8px;max-width:1px}
 .scroll{overflow-x:auto}
 .card{font-size:14px;min-width:640px}
@@ -217,10 +218,10 @@ function indPanel(){
   return `<section class="panel ${UI.panel==='ind'?'on':''}"><h2>Individual<small>net · tap a column to rank by it</small></h2>
   <div class="seg" role="group" aria-label="Rank by">${[['d1','Day 1'],['d2','Day 2'],['sb','Super Ball']].map(([k,l])=>`<button data-metric="${k}" aria-pressed="${m===k}">${l}</button>`).join('')}</div>
   <table class="lb"><thead><tr><th>Pos</th><th>Player</th>${th('d1','Day 1')}${th('d2','Day 2')}${th('sb','Super')}</tr></thead><tbody>${
-  rows.map((r,i)=>{const key='p'+r.i,open=UI.open===key;const c=(k,v,t)=>`<td class="r ${m===k?'pts':'dim'}">${t===0?'–':v}${t!=null&&t>0&&t<18?`<span class="hc"> (${t})</span>`:''}</td>`;
+  rows.map((r,i)=>{const key='p'+r.i,open=UI.open===key;const c=(k,v,t)=>`<td class="r ${m===k?'pts':'dim'}">${t===0?'–':v}${t!=null&&t>0&&t<18?`<span class="thru">thru ${t}</span>`:''}</td>`;
     return `<tr class="row ${any&&pl[i].replace('T','')==='1'?'lead':''}" data-open="${key}"><td class="pos">${any?pl[i]:'–'}</td><td class="nm">${esc(name(r.i))} <span class="hc" style="display:inline">${hcpOf(r.i)<0?'+'+(-hcpOf(r.i)):hcpOf(r.i)}</span></td>${c('d1',r.d1,r.t1)}${c('d2',r.d2,r.t2)}${c('sb',r.sb)}</tr>${
     open?`<tr class="det"><td colspan="5">${indCard(r.i)}</td></tr>`:''}`}).join('')}</tbody></table>
-  <p class="hc">Super Ball = your better points score on each hole across both days. Number in brackets = holes played so far.</p></section>`}
+  <p class="hc">Super Ball = your better points score on each hole across both days. </p></section>`}
 function indCard(i){const a=parr(1,i),b=parr(2,i),s=superArr(i);
   const mark=(arr,other)=>(v,k)=>v==null?'':`<span class="${v!=null&&(other[k]==null||v>=other[k])&&s[k]!=null?'best':''}">${v}</span>`;
   return cardTable([parRow,hcpRow,grossRow(1,i,'Day 1'),{label:'pts',vals:a,sum:true,fmt:mark(a,b)},grossRow(2,i,'Day 2'),{label:'pts',vals:b,sum:true,fmt:mark(b,a)},{label:'Super Ball',vals:s,sum:true,cls:'tp'}])}
