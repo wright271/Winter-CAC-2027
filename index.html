@@ -85,6 +85,8 @@ table{border-collapse:collapse;width:100%}
 .holes button[aria-pressed=true]{outline:3px solid var(--rust);outline-offset:1px}
 .hole{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-bottom:16px}
 .hole .top{background:var(--teal);color:#fff;padding:12px 16px 10px;text-align:center}
+.hole .top .hw{color:#cfe0dc;font-weight:600;margin-bottom:4px}
+.hole .top .hn{width:52px;height:52px;margin:0 auto;border-radius:50%;background:#fff;color:#111;display:grid;place-items:center;font:600 30px/1 "Barlow Condensed",sans-serif;box-shadow:0 2px 6px rgba(0,0,0,.3)}
 .hole .sub{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:4px}
 .hole .sub.c{justify-content:center}
 .hole .top h2{margin:0;font-size:30px;line-height:1.1}
@@ -242,7 +244,7 @@ function scoreView(){
   ${UI.dd==='team'?`<div class="teams">${teams.map((x,j)=>`<button data-team="${j}" aria-pressed="${j===UI.team}">${esc(name(x[0]))}<br>${esc(name(x[1]))}</button>`).join('')}</div>`:''}</div>
   <div class="dd"><button class="ddb" data-dd="hole" aria-expanded="${UI.dd==='hole'}"><span><small>Hole</small>Hole ${k+1} · Par ${PAR[k]}<em>${td.thru} of 18 done</em></span><i aria-hidden="true">▾</i></button>
   ${UI.dd==='hole'?`<div class="holes">${holeBtns}</div>`:''}</div></div>
-  <div class="hole"><div class="top"><h2>Hole ${k+1}</h2><div class="sub ${hp==null?'c':''}"><span>Par ${PAR[k]} · Hcp ${HCP[k]}</span>${hp==null?'':`<b>${hp} team pts</b>`}</div></div>
+  <div class="hole"><div class="top"><div class="hw">Hole</div><div class="hn">${k+1}</div><div class="sub ${hp==null?'c':''}"><span>Par ${PAR[k]} · Hcp ${HCP[k]}</span>${hp==null?'':`<b>${hp} team pts</b>`}</div></div>
   ${player(t[0])}${player(t[1])}
   <div class="nx"><button class="ghost" data-go="-1" ${k===0?'disabled':''}>${k===0?'←':'← Hole '+k}</button><button data-go="1" ${k===17?'disabled':''}>${k===17?'Last hole':'Hole '+(k+2)+' →'}</button></div></div>
   <h2 style="font-size:28px;margin:0 0 6px">Day ${d} card · ${td.total} pts thru ${td.thru}</h2>
