@@ -75,6 +75,7 @@ table{border-collapse:collapse;width:100%}
 .ddb em{display:block;font-style:normal;font-weight:500;color:var(--mute);font-size:13px}
 .ddb i{font-style:normal;color:var(--mute);transition:transform .2s}.ddb[aria-expanded=true] i{transform:rotate(180deg)}.ddb[aria-expanded=true]{border-color:var(--rust)}
 .ddb.tm{font-size:13px;font-weight:600}
+.ddb.hp{position:relative;justify-content:center}.ddb.hp span{flex:none;text-align:center}.ddb.hp i{position:absolute;right:10px;top:50%;transform:translateY(-50%)}.ddb.hp[aria-expanded=true] i{transform:translateY(-50%) rotate(180deg)}
 .ddp{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px}
 .teams{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
 .teams button{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 10px;text-align:left;font-size:14px;line-height:1.25;min-height:44px}
@@ -241,7 +242,7 @@ function scoreView(){
   return `${note?`<p class="note">${esc(note)}</p>`:''}<div class="ctl">
   <div class="seg" role="group" aria-label="Day">${[1,2].map(x=>`<button data-day="${x}" aria-pressed="${d===x}">Day ${x}</button>`).join('')}</div>
   ${d===2&&!S.lock?'<p class="note" style="margin:0">Day 2 teams aren\'t locked yet, so these pairings can still change. Scores are saved per player, so nothing is lost if they do.</p>':''}
-  <div class="pick"><button class="ddb tm" data-dd="team" aria-expanded="${UI.dd==='team'}" aria-label="Team"><span>${esc(name(t[0]))}<br>${esc(name(t[1]))}</span><i aria-hidden="true">▾</i></button><button class="ddb" data-dd="hole" aria-expanded="${UI.dd==='hole'}"><span>Hole ${k+1}<em>${td.thru} of 18 done</em></span><i aria-hidden="true">▾</i></button></div>
+  <div class="pick"><button class="ddb tm" data-dd="team" aria-expanded="${UI.dd==='team'}" aria-label="Team"><span>${esc(name(t[0]))}<br>${esc(name(t[1]))}</span><i aria-hidden="true">▾</i></button><button class="ddb hp" data-dd="hole" aria-expanded="${UI.dd==='hole'}"><span>Hole ${k+1}<em>${td.thru}/18 done</em></span><i aria-hidden="true">▾</i></button></div>
   ${UI.dd==='team'?`<div class="ddp teams">${teams.map((x,j)=>`<button data-team="${j}" aria-pressed="${j===UI.team}">${esc(name(x[0]))}<br>${esc(name(x[1]))}</button>`).join('')}</div>`:UI.dd==='hole'?`<div class="ddp holes">${holeBtns}</div>`:''}</div>
   <div class="hole"><div class="top"><div class="hw">Hole</div><div class="hn">${k+1}</div><div class="sub ${hp==null?'c':''}"><span>Par ${PAR[k]} · Hcp ${HCP[k]}</span>${hp==null?'':`<b>${hp} team pts</b>`}</div></div>
   ${player(t[0])}${player(t[1])}
