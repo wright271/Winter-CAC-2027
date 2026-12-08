@@ -2,7 +2,7 @@
 
 One file. `index.html` is the whole app: open it and it runs. No build, no install.
 
-ChampionsGate Golf Club – National (black tees, par 72). Everything is scored
+ChampionsGate Golf Club (black tees, par 72). Everything is scored
 **net Stableford** using each player's handicap.
 
 ## Points (per hole, on net score)

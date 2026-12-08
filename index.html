@@ -132,7 +132,7 @@ section.blk>p{margin:0 0 12px;color:var(--mute);max-width:70ch}
 <header>
   <div class="hd">
     <img src="logo.png" alt="Winter CAC 2027 crest">
-    <div><h1>Winter CAC 2027</h1><p>ChampionsGate National · Par 72 · Net Stableford</p></div>
+    <div><h1>Winter CAC 2027</h1><p>ChampionsGate · Par 72 · Net Stableford</p></div>
     <span class="pill" id="pill">Connecting…</span>
   </div>
   <nav id="nav"><a href="#board">Leaderboard</a><a href="#score">Enter scores</a><a href="#setup">Teams</a></nav>
@@ -265,7 +265,7 @@ function setupView(){
   <section class="blk"><h2>Day 2 teams ${S.lock?'· locked':'· live from Day 1'}</h2><p>${S.lock?'These pairings are fixed. Unlock to go back to live pairing from the Day 1 standings.':'Best Day 1 player plays with the worst, 2nd with 15th, and so on. Ties are split on back 9, then last 6, last 3 and the 18th. Lock the pairings once Day 1 is in.'}</p>
   <div class="pairs">${pairs.map((p,k)=>`<div>Team ${k+1}: ${esc(name(p[0]))} &amp; ${esc(name(p[1]))}<br><small>Day 1 rank ${seed(p[0])} &amp; ${seed(p[1])}</small></div>`).join('')}</div>
   <div class="row-btns">${S.lock?`<button class="btn ghost" data-act="unlock" ${readOnly?'disabled':''}>Unlock pairings</button>`:`<button class="btn" data-act="lock" ${readOnly?'disabled':''}>Lock Day 2 pairings</button>`}</div></section>
-  <section class="blk"><h2>Course</h2><p>ChampionsGate National, black tees.</p>${cardTable([parRow,hcpRow])}</section>
+  <section class="blk"><h2>Course</h2><p>ChampionsGate, black tees.</p>${cardTable([parRow,hcpRow])}</section>
   <section class="blk"><h2>Start over</h2><p>Clears every score from both days. Players and handicaps stay.</p><div class="row-btns"><button class="btn ghost" data-act="${UI.confirm?'wipe':'confirm'}" ${readOnly?'disabled':''}>${UI.confirm?'Tap again to clear all scores':'Clear all scores'}</button><button class="btn ghost" data-act="logout">Lock admin</button></div></section>`}
 
 function render(){
